@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiment 11 | LLM Sampling Lab</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f4f6fb;
+            color: #20243a;
+            padding: 30px 16px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        header {
+            background: #202c55;
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #d5def5;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 18px 0 9px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8dce8;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .control {
+            margin-bottom: 16px;
+        }
+
+        .range-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        input[type="range"] {
+            padding: 0;
+            accent-color: #435bd8;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        button {
+            border: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            background: #435bd8;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button.secondary {
+            background: #202c55;
+        }
+
+        button:hover {
+            opacity: 0.88;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        .status {
+            margin-top: 15px;
+            color: #526078;
+            font-size: 14px;
+        }
+
+        .result {
+            background: #f7f8fc;
+            border: 1px solid #e5e8f1;
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 14px;
+        }
+
+        .result h3 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .answer {
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #e8edff;
+            color: #3449b4;
+            font-size: 12px;
+            font-weight: 700;
+            margin: 5px 5px 5px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 11px;
+            border-bottom: 1px solid #e7eaf1;
+            text-align: left;
+        }
+
+        th {
+            background: #f0f2f8;
+        }
+
+        .kept {
+            color: #16834b;
+            font-weight: 700;
+        }
+
+        .removed {
+            color: #c13b45;
+            font-weight: 700;
+        }
+
+        footer {
+            text-align: center;
+            color: #788198;
+            padding: 20px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>LLM Sampling Experiment</h1>
+        <p>
+            Experiment 11: Sampling Sweep over Temperature,
+            Top-k and Top-p.
+        </p>
+        <p>
+            Explore how different sampling configurations
+            affect language model responses.
+        </p>
+    </header>
+
+    <section class="card">
+        <h2>1. Select Golden Dataset Question</h2>
+
+        <label for="question">Choose a question</label>
+
+        <select id="question">
+            <option>Loading questions...</option>
+        </select>
+
+        <div class="status" id="questionStatus">
+            Connecting to backend...
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>2. Sampling Configuration</h2>
+
+        <div class="control">
+            <div class="range-row">
+                <label for="temperature">Temperature</label>
+                <strong id="tempValue">0.7</strong>
+            </div>
+
+            <input
+                type="range"
+                id="temperature"
+                min="0.1"
+                max="2"
+                step="0.1"
+                value="0.7"
+            >
+        </div>
+
+        <div class="control">
+            <div class="range-row">
+                <label for="topK">Top-k</label>
+                <strong id="topKValue">0</strong>
+            </div>
+
+            <input
+                type="range"
+                id="topK"
+                min="0"
+                max="50"
+                step="1"
+                value="0"
+            >
+            <small>0 means disabled.</small>
+        </div>
+
+        <div class="control">
+            <div class="range-row">
+                <label for="topP">Top-p</label>
+                <strong id="topPValue">1.0</strong>
+            </div>
+
+            <input
+                type="range"
+                id="topP"
+                min="0.1"
+                max="1"
+                step="0.05"
+                value="1"
+            >
+            <small>1.0 means disabled.</small>
+        </div>
+
+        <div class="control">
+            <label for="runs">Number of generations</label>
+            <input
+                type="number"
+                id="runs"
+                min="1"
+                max="5"
+                value="3"
+            >
+        </div>
+
+        <div class="control">
+            <label>
+                <input
+                    type="checkbox"
+                    id="greedy"
+                    style="width:auto"
+                >
+                Use Greedy Decoding
+            </label>
+        </div>
+
+        <div class="buttons">
+            <button id="tokenButton" onclick="showTokens()">
+                Analyze Token Probabilities
+            </button>
+
+            <button
+                id="generateButton"
+                class="secondary"
+                onclick="generateAnswers()"
+            >
+                Generate Responses
+            </button>
+        </div>
+
+        <div class="status" id="status"></div>
+    </section>
+
+    <section class="card">
+        <h2>3. Next Token Probability Distribution</h2>
+        <p>
+            Displays the top 15 candidate tokens and indicates
+            which tokens survive the selected filters.
+        </p>
+
+        <div id="tokenResults">
+            Change the sampling settings and click
+            Analyze Token Probabilities.
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>4. Generated Responses</h2>
+        <div id="answerResults">
+            Generated responses will appear here.
+        </div>
+    </section>
+
+    <footer>
+        Experiment 11 | Generative AI | Sampling Analysis
+    </footer>
+
+</div>
+
+<script>
+
+const questionSelect = document.getElementById("question");
+
+const temperature = document.getElementById("temperature");
+const topK = document.getElementById("topK");
+const topP = document.getElementById("topP");
+
+temperature.addEventListener("input", () => {
+    document.getElementById("tempValue").textContent =
+        temperature.value;
+});
+
+topK.addEventListener("input", () => {
+    document.getElementById("topKValue").textContent =
+        topK.value;
+});
+
+topP.addEventListener("input", () => {
+    document.getElementById("topPValue").textContent =
+        Number(topP.value).toFixed(2);
+});
+
+async function loadQuestions() {
+
+    const status = document.getElementById("questionStatus");
+
+    try {
+
+        const response = await fetch("/questions");
+
+        if (!response.ok) {
+            throw new Error("Could not load questions");
+        }
+
+        const questions = await response.json();
+
+        questionSelect.innerHTML = "";
+
+        questions.forEach(question => {
+
+            const option = document.createElement("option");
+
+            option.value = question;
+            option.textContent = question;
+
+            questionSelect.appendChild(option);
+
+        });
+
+        status.textContent =
+            questions.length + " golden dataset questions loaded.";
+
+    } catch (error) {
+
+        status.textContent = "Error: " + error.message;
+
+    }
+}
+
+function getSettings() {
+
+    return {
+        question: questionSelect.value,
+        temperature: Number(temperature.value),
+        top_k: Number(topK.value),
+        top_p: Number(topP.value),
+        greedy: document.getElementById("greedy").checked,
+        runs: Math.min(
+            5,
+            Math.max(
+                1,
+                Number(document.getElementById("runs").value) || 1
+            )
+        )
+    };
+
+}
+
+async function showTokens() {
+
+    const button = document.getElementById("tokenButton");
+
+    const output = document.getElementById("tokenResults");
+
+    const status = document.getElementById("status");
+
+    button.disabled = true;
+
+    status.textContent = "Analyzing token probabilities...";
+
+    output.innerHTML = "";
+
+    try {
+
+        const response = await fetch("/next_token", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(getSettings())
+
+        });
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const data = await response.json();
+
+        let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Probability</th>
+                        <th>Cumulative</th>
+                        <th>Selection</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        data.forEach(item => {
+
+            const safeToken = document.createElement("span");
+            safeToken.textContent = item.token;
+
+            html += `
+                <tr>
+                    <td>${safeToken.innerHTML}</td>
+                    <td>${(item.p * 100).toFixed(2)}%</td>
+                    <td>${(item.cum * 100).toFixed(2)}%</td>
+                    <td class="${item.kept ? "kept" : "removed"}">
+                        ${item.kept ? "KEPT" : "REMOVED"}
+                    </td>
+                </tr>
+            `;
+
+        });
+
+        html += "</tbody></table>";
+
+        output.innerHTML = html;
+
+        status.textContent =
+            "Token probability analysis completed.";
+
+    } catch (error) {
+
+        status.textContent =
+            "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+async function generateAnswers() {
+
+    const button = document.getElementById("generateButton");
+
+    const output = document.getElementById("answerResults");
+
+    const status = document.getElementById("status");
+
+    button.disabled = true;
+
+    output.innerHTML = "";
+
+    status.textContent = "Generating model responses...";
+
+    try {
+
+        const response = await fetch("/generate", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(getSettings())
+
+        });
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const data = await response.json();
+
+        data.forEach(item => {
+
+            const card = document.createElement("div");
+
+            card.className = "result";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = "Seed " + item.seed;
+
+            const answer = document.createElement("p");
+
+            answer.className = "answer";
+            answer.textContent = item.answer;
+
+            const details = document.createElement("div");
+
+            details.innerHTML = `
+                <span class="tag">${item.label}</span>
+                <span class="tag">${item.words} words</span>
+                <span class="tag">${item.seconds} seconds</span>
+            `;
+
+            card.appendChild(heading);
+            card.appendChild(answer);
+            card.appendChild(details);
+
+            output.appendChild(card);
+
+        });
+
+        status.textContent =
+            "Generated " + data.length + " responses successfully.";
+
+    } catch (error) {
+
+        status.textContent =
+            "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+loadQuestions();
+
+</script>
+
+</body>
+</html>

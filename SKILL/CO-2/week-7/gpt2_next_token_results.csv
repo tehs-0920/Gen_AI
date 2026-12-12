@@ -1,0 +1,61 @@
+﻿Prompt,Temperature,Rank,Token ID,Candidate Token,Raw Logit,Scaled Logit,Probability (%)
+Future of AI?,0.8,1,198,'\n',-93.549,-116.9363,78.22
+Future of AI?,0.8,2,383,' The',-96.219,-120.2738,2.78
+Future of AI?,0.8,3,317,' A',-96.7909,-120.9887,1.36
+Future of AI?,0.8,4,628,'\n\n',-96.8796,-121.0995,1.22
+Future of AI?,0.8,5,1867,' What',-97.1417,-121.4271,0.88
+Future of AI?,0.8,6,632,' It',-97.1599,-121.4499,0.86
+Artificial Intelligence is changing the world,1.0,1,13,'.',-96.7748,-96.7748,36.93
+Artificial Intelligence is changing the world,1.0,2,11,"','",-97.5338,-97.5338,17.29
+Artificial Intelligence is changing the world,1.0,3,290,' and',-98.6943,-98.6943,5.42
+Artificial Intelligence is changing the world,1.0,4,416,' by',-99.0531,-99.0531,3.78
+Artificial Intelligence is changing the world,1.0,5,329,' for',-99.196,-99.196,3.28
+Artificial Intelligence is changing the world,1.0,6,287,' in',-99.2633,-99.2633,3.07
+The future of India depends on,1.0,1,262,' the',-81.5322,-81.5322,19.22
+The future of India depends on,1.0,2,340,' it',-82.1798,-82.1798,10.06
+The future of India depends on,1.0,3,703,' how',-82.8031,-82.8031,5.39
+The future of India depends on,1.0,4,3794,' India',-82.8618,-82.8618,5.09
+The future of India depends on,1.0,5,663,' its',-82.8971,-82.8971,4.91
+The future of India depends on,1.0,6,257,' a',-83.1678,-83.1678,3.75
+future of AI?,1.0,1,198,'\n',-119.2741,-119.2741,35.65
+future of AI?,1.0,2,383,' The',-121.6892,-121.6892,3.19
+future of AI?,1.0,3,632,' It',-121.9176,-121.9176,2.53
+future of AI?,1.0,4,1374,' How',-121.9532,-121.9532,2.45
+future of AI?,1.0,5,1867,' What',-121.9555,-121.9555,2.44
+future of AI?,1.0,6,314,' I',-121.9892,-121.9892,2.36
+What is the Future of AI?,1.0,1,198,'\n',-87.0606,-87.0606,62.6
+What is the Future of AI?,1.0,2,383,' The',-90.5122,-90.5122,1.98
+What is the Future of AI?,1.0,3,1374,' How',-90.6315,-90.6315,1.76
+What is the Future of AI?,1.0,4,628,'\n\n',-90.6451,-90.6451,1.74
+What is the Future of AI?,1.0,5,1867,' What',-90.678,-90.678,1.68
+What is the Future of AI?,1.0,6,632,' It',-90.9254,-90.9254,1.31
+hoe can AI be Implemented?,2.0,1,198,'\n',-79.2104,-39.6052,1.24
+hoe can AI be Implemented?,2.0,2,628,'\n\n',-81.6722,-40.8361,0.36
+hoe can AI be Implemented?,2.0,3,314,' I',-82.4925,-41.2462,0.24
+hoe can AI be Implemented?,2.0,4,357,' (',-82.731,-41.3655,0.21
+hoe can AI be Implemented?,2.0,5,532,' -',-82.8108,-41.4054,0.2
+hoe can AI be Implemented?,2.0,6,1374,' How',-83.0926,-41.5463,0.18
+how can AI be implemented?,2.0,1,198,'\n',-114.9395,-57.4698,1.51
+how can AI be implemented?,2.0,2,314,' I',-117.5272,-58.7636,0.41
+how can AI be implemented?,2.0,3,1374,' How',-117.5528,-58.7764,0.41
+how can AI be implemented?,2.0,4,383,' The',-117.8017,-58.9009,0.36
+how can AI be implemented?,2.0,5,1867,' What',-117.8687,-58.9344,0.35
+how can AI be implemented?,2.0,6,628,'\n\n',-117.8775,-58.9388,0.35
+use of What is AI?,0.2,1,198,'\n',-84.2132,-421.0659,99.98
+use of What is AI?,0.2,2,357,' (',-86.1974,-430.9871,0.0
+use of What is AI?,0.2,3,416,' by',-86.2492,-431.246,0.0
+use of What is AI?,0.2,4,290,' and',-86.2648,-431.3239,0.0
+use of What is AI?,0.2,5,383,' The',-86.4235,-432.1174,0.0
+use of What is AI?,0.2,6,317,' A',-86.682,-433.4102,0.0
+why do birds fly?,1.0,1,198,'\n',-118.1421,-118.1421,20.2
+why do birds fly?,1.0,2,4162,' Why',-119.609,-119.609,4.66
+why do birds fly?,1.0,3,1867,' What',-119.7688,-119.7688,3.97
+why do birds fly?,1.0,4,1374,' How',-119.8114,-119.8114,3.8
+why do birds fly?,1.0,5,843,' And',-120.2227,-120.2227,2.52
+why do birds fly?,1.0,6,383,' The',-120.2527,-120.2527,2.45
+why do birds fly?,1.0,1,198,'\n',-118.1421,-118.1421,20.2
+why do birds fly?,1.0,2,4162,' Why',-119.609,-119.609,4.66
+why do birds fly?,1.0,3,1867,' What',-119.7688,-119.7688,3.97
+why do birds fly?,1.0,4,1374,' How',-119.8114,-119.8114,3.8
+why do birds fly?,1.0,5,843,' And',-120.2227,-120.2227,2.52
+why do birds fly?,1.0,6,383,' The',-120.2527,-120.2527,2.45

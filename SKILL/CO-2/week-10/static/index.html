@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Experiment 10 - Transformer Comparison</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 20px;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b64;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000015;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 10px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            background: #2457a7;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #173d78;
+        }
+
+        .result {
+            background: #f7f8fb;
+            border-left: 4px solid #2457a7;
+            padding: 14px;
+            margin-top: 14px;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .result h3 {
+            margin-top: 0;
+        }
+
+        .input-info {
+            color: #666;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        #status {
+            text-align: center;
+            font-weight: bold;
+            margin: 15px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Experiment 10</h1>
+
+    <p class="subtitle">
+        Comparing Encoder, Decoder and Encoder–Decoder Models
+    </p>
+
+    <div class="panel">
+
+        <h2>Model Comparison</h2>
+
+        <label><b>BERT (Encoder) – Fill-Mask Input</b></label>
+
+        <input
+            id="bert_text"
+            value="A stack follows [MASK] order."
+        >
+
+        <label><b>GPT-2 and Flan-T5 – Question</b></label>
+
+        <input
+            id="text"
+            value="Which data structure uses LIFO order?"
+        >
+
+        <label><b>Context (Optional)</b></label>
+
+        <input
+            id="context"
+            placeholder="Enter additional facts for all models"
+        >
+
+        <button onclick="compareModels()">
+            Compare Models
+        </button>
+
+        <button onclick="runGolden()">
+            Run Five-Question Test
+        </button>
+
+        <p id="status"></p>
+
+    </div>
+
+
+    <div class="panel">
+
+        <h2>Model Outputs</h2>
+
+        <div class="result">
+            <h3>BERT – Encoder</h3>
+            <div id="bert">Waiting for input...</div>
+            <div class="input-info" id="in_bert"></div>
+        </div>
+
+        <div class="result">
+            <h3>GPT-2 – Decoder</h3>
+            <div id="gpt2">Waiting for input...</div>
+            <div class="input-info" id="in_gpt2"></div>
+        </div>
+
+        <div class="result">
+            <h3>Flan-T5 – Encoder–Decoder</h3>
+            <div id="flan">Waiting for input...</div>
+            <div class="input-info" id="in_flan"></div>
+        </div>
+
+    </div>
+
+
+    <div class="panel">
+
+        <h2>Five-Question Test Results</h2>
+
+        <div id="test_results">
+            Click Run Five-Question Test to begin.
+        </div>
+
+    </div>
+
+
+    <footer>
+        Gen-AI Lab | Experiment 10
+    </footer>
+
+
+    <script>
+
+        async function compareModels() {
+
+            const status = document.getElementById("status");
+
+            status.textContent = "Running all three models...";
+
+            for (const id of ["bert", "gpt2", "flan"]) {
+                document.getElementById(id).textContent = "Loading...";
+            }
+
+            try {
+
+                const response = await fetch("/compare", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        bert_text: document.getElementById("bert_text").value,
+
+                        text: document.getElementById("text").value,
+
+                        context: document.getElementById("context").value
+
+                    })
+
+                });
+
+                if (!response.ok) {
+                    throw new Error("Server error: " + response.status);
+                }
+
+                const data = await response.json();
+
+                const bertText = data.bert
+                    .map(x => x.token + " (" + x.p + ")")
+                    .join(", ");
+
+                document.getElementById("bert").textContent =
+                    bertText + " [" + data.bert_ms + " ms]";
+
+                document.getElementById("gpt2").textContent =
+                    data.gpt2 + " [" + data.gpt2_ms + " ms]";
+
+                document.getElementById("flan").textContent =
+                    data.flan + " [" + data.flan_ms + " ms]";
+
+                document.getElementById("in_bert").textContent =
+                    "Input sent: " + data.inputs.bert;
+
+                document.getElementById("in_gpt2").textContent =
+                    "Input sent: " + data.inputs.gpt2;
+
+                document.getElementById("in_flan").textContent =
+                    "Input sent: " + data.inputs.flan;
+
+                status.textContent = "Comparison completed successfully!";
+
+            } catch (error) {
+
+                status.textContent = "Error: " + error.message;
+
+            }
+
+        }
+
+
+        async function runGolden() {
+
+            const status = document.getElementById("status");
+
+            const output = document.getElementById("test_results");
+
+            status.textContent = "Running five-question test...";
+
+            output.textContent = "Please wait...";
+
+            try {
+
+                const response = await fetch("/golden");
+
+                if (!response.ok) {
+                    throw new Error("Server error: " + response.status);
+                }
+
+                const data = await response.json();
+
+                let html = "<h3>Comparison Scores</h3>";
+
+                html += "<p>BERT: " + data.score.bert +
+                    "/" + data.total + "</p>";
+
+                html += "<p>GPT-2: " + data.score.gpt2 +
+                    "/" + data.total + "</p>";
+
+                html += "<p>Flan-T5: " + data.score.flan +
+                    "/" + data.total + "</p>";
+
+                html += "<hr>";
+
+                data.rows.forEach((row, index) => {
+
+                    html += "<h3>Question " + (index + 1) +
+                        ": " + row.question + "</h3>";
+
+                    html += "<p>Expected: " + row.expected + "</p>";
+
+                    html += "<p>BERT: " + row.bert +
+                        (row.hits.bert ? " ✓" : " ✗") + "</p>";
+
+                    html += "<p>GPT-2: " + row.gpt2 +
+                        (row.hits.gpt2 ? " ✓" : " ✗") + "</p>";
+
+                    html += "<p>Flan-T5: " + row.flan +
+                        (row.hits.flan ? " ✓" : " ✗") + "</p>";
+
+                    html += "<hr>";
+
+                });
+
+                output.innerHTML = html;
+
+                status.textContent = "Five-question test completed!";
+
+            } catch (error) {
+
+                status.textContent = "Error: " + error.message;
+
+                output.textContent = "Could not complete the test.";
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>
